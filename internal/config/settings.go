@@ -27,8 +27,12 @@ type Settings struct {
 	TenantSecretEncKey string `yaml:"TENANT_SECRET_ENC_KEY"`
 }
 
+// IsLocal reports whether Environment is explicitly the local-development value.
+// An unset Environment ("") is intentionally NOT local — otherwise a deployment
+// that forgets to set ENVIRONMENT would slip an empty key past Validate and
+// encrypt tenant credentials under sha256(""), a publicly known key.
 func (s *Settings) IsLocal() bool {
-	return s.Environment == "local" || s.Environment == ""
+	return s.Environment == "local"
 }
 
 // Validate rejects configurations that would silently do the wrong thing.
